@@ -33,6 +33,15 @@ class DoorlockCard extends LitElement {
       type: 'custom:doorlock-card',
       entity,
       camera_entity: cameraEntity,
+      intercom_icon: 'mdi:phone-in-talk-outline',
+      intercom_name: '对讲',
+      intercom_subtitle: '拨号与通话',
+      monitor_icon: 'mdi:cctv',
+      monitor_name: '监控',
+      monitor_subtitle: '查看门口机',
+      card_opacity: 0.88,
+      popup_opacity: 0.96,
+      control_opacity: 0.07,
     };
   }
 
@@ -76,11 +85,11 @@ class DoorlockCard extends LitElement {
         --vds-ha-primary: var(--primary-color, #03a9f4);
         --vds-ha-accent: var(--accent-color, var(--primary-color, #03a9f4));
 
-        --vds-bg: var(--primary-background-color, #fafafa);
-        --vds-surface: var(--vds-card-surface, color-mix(in srgb, var(--vds-ha-card-bg) 88%, transparent));
-        --vds-surface-strong: var(--vds-card-surface-strong, color-mix(in srgb, var(--vds-ha-card-bg) 96%, transparent));
-        --vds-glass: var(--vds-control-surface, color-mix(in srgb, var(--vds-ha-primary-text) 7%, transparent));
-        --vds-glass-hover: var(--vds-control-surface-hover, color-mix(in srgb, var(--vds-ha-primary-text) 12%, transparent));
+      --vds-bg: var(--primary-background-color, #fafafa);
+        --vds-surface: var(--vds-card-surface, color-mix(in srgb, var(--vds-ha-card-bg) calc(var(--vds-card-opacity, 0.88) * 100%), transparent));
+        --vds-surface-strong: var(--vds-card-surface-strong, color-mix(in srgb, var(--vds-ha-card-bg) calc(var(--vds-popup-opacity, 0.96) * 100%), transparent));
+        --vds-glass: var(--vds-control-surface, color-mix(in srgb, var(--vds-ha-primary-text) calc(var(--vds-control-opacity, 0.07) * 100%), transparent));
+        --vds-glass-hover: var(--vds-control-surface-hover, color-mix(in srgb, var(--vds-ha-primary-text) calc(var(--vds-control-opacity, 0.12) * 130%), transparent));
         --vds-border: var(--vds-card-border, color-mix(in srgb, var(--vds-ha-divider) 70%, transparent));
         --vds-border-hover: var(--vds-card-border-hover, color-mix(in srgb, var(--vds-ha-primary) 42%, var(--vds-ha-divider)));
         --vds-text-primary: var(--vds-primary-text-color, var(--vds-ha-primary-text));
@@ -371,29 +380,34 @@ class DoorlockCard extends LitElement {
 
       /* Dial pad */
       .dial-display {
-        padding: 20px 20px 12px;
+        margin: 18px 16px 14px;
+        padding: 14px 16px;
         text-align: center;
-        font-size: 32px;
-        font-weight: 300;
+        font-size: 30px;
+        font-weight: 600;
         color: var(--vds-text-primary);
-        min-height: 48px;
+        min-height: 42px;
+        line-height: 42px;
         letter-spacing: 6px;
         font-variant-numeric: tabular-nums;
+        background: color-mix(in srgb, var(--vds-ha-primary-text) 5%, transparent);
+        border: 1px solid var(--vds-border);
+        border-radius: 14px;
       }
       .intercom-dial-pad {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
+        gap: 8px;
         padding: 0 16px 14px;
       }
       .intercom-dial-key {
-        aspect-ratio: 1.5;
-        background: transparent;
+        aspect-ratio: 1.9;
+        background: var(--vds-glass);
         border: 1px solid var(--vds-border);
-        border-radius: 14px;
+        border-radius: 12px;
         color: var(--vds-text-primary);
-        font-size: 22px;
-        font-weight: 400;
+        font-size: 20px;
+        font-weight: 600;
         cursor: pointer;
         transition: all 0.15s;
         display: flex;
@@ -411,7 +425,7 @@ class DoorlockCard extends LitElement {
         transform: scale(0.96);
       }
       .intercom-dial-key.backspace {
-        font-size: 15px;
+        font-size: 13px;
         color: var(--vds-text-secondary);
         font-weight: 500;
       }
@@ -421,7 +435,7 @@ class DoorlockCard extends LitElement {
         color: var(--vds-text-secondary);
       }
       .dial-actions {
-        padding: 0 16px 14px;
+        padding: 0 16px 12px;
       }
       .dial-call-btn {
         width: 100%;
@@ -447,8 +461,8 @@ class DoorlockCard extends LitElement {
 
       /* History toggle */
       .history-toggle {
-        margin: 0 16px 12px;
-        padding: 12px;
+        margin: 0 16px 14px;
+        padding: 10px 12px;
         background: var(--vds-glass);
         border: 1px solid var(--vds-border);
         border-radius: 14px;
@@ -654,6 +668,9 @@ class DoorlockCard extends LitElement {
       .popup.call-popup {
         max-width: min(640px, calc(100vw - 40px));
       }
+      .popup.intercom-popup {
+        max-width: min(440px, calc(100vw - 32px));
+      }
       @keyframes popupIn {
         from { opacity: 0; transform: scale(0.92) translateY(10px); }
         to { opacity: 1; transform: scale(1) translateY(0); }
@@ -691,6 +708,9 @@ class DoorlockCard extends LitElement {
         font-weight: 700;
         color: var(--vds-red);
         animation: pulse 1.6s ease-in-out infinite;
+      }
+      .popup-calling-icon ha-icon {
+        --mdc-icon-size: 20px;
       }
       .popup-calling-icon.answered {
         background: color-mix(in srgb, var(--vds-green) 15%, transparent);
@@ -1185,6 +1205,28 @@ class DoorlockCard extends LitElement {
     this._connectionStatus = 'unknown';
     this._deviceCount = 0;
     this._runtimeAudioId = 0;
+  }
+
+  _configValue(key, fallback) {
+    const value = this._config?.[key];
+    return value === undefined || value === null || value === '' ? fallback : value;
+  }
+
+  _configNumber(key, fallback, min, max) {
+    const value = Number(this._config?.[key]);
+    if (!Number.isFinite(value)) return fallback;
+    return Math.min(max, Math.max(min, value));
+  }
+
+  _themeStyleVars() {
+    const cardOpacity = this._configNumber('card_opacity', 0.88, 0.35, 1);
+    const popupOpacity = this._configNumber('popup_opacity', 0.96, 0.35, 1);
+    const controlOpacity = this._configNumber('control_opacity', 0.07, 0.02, 0.28);
+    return [
+      `--vds-card-opacity:${cardOpacity}`,
+      `--vds-popup-opacity:${popupOpacity}`,
+      `--vds-control-opacity:${controlOpacity}`,
+    ].join(';');
   }
 
   set hass(hass) {
@@ -1842,7 +1884,7 @@ class DoorlockCard extends LitElement {
     }
 
     return html`
-      <div class="card">
+      <div class="card" style=${this._themeStyleVars()}>
         ${this._renderHeader(buildingName)}
         ${this._renderMainButtons()}
         ${this._renderFooter()}
@@ -1908,17 +1950,17 @@ class DoorlockCard extends LitElement {
     return html`
       <div class="main-buttons">
         <button class="main-btn" @click=${() => { this._showIntercomPopup = true; }}>
-          <span class="main-btn-icon"><ha-icon icon="mdi:phone-in-talk-outline"></ha-icon></span>
+          <span class="main-btn-icon"><ha-icon icon=${this._configValue('intercom_icon', 'mdi:phone-in-talk-outline')}></ha-icon></span>
           <span class="main-btn-copy">
-            <span class="main-btn-label">对讲</span>
-            <span class="main-btn-sub">拨号与通话</span>
+            <span class="main-btn-label">${this._configValue('intercom_name', '对讲')}</span>
+            <span class="main-btn-sub">${this._configValue('intercom_subtitle', '拨号与通话')}</span>
           </span>
         </button>
         <button class="main-btn monitor" @click=${this._openMonitorSelector}>
-          <span class="main-btn-icon"><ha-icon icon="mdi:cctv"></ha-icon></span>
+          <span class="main-btn-icon"><ha-icon icon=${this._configValue('monitor_icon', 'mdi:cctv')}></ha-icon></span>
           <span class="main-btn-copy">
-            <span class="main-btn-label">监控</span>
-            <span class="main-btn-sub">查看门口机</span>
+            <span class="main-btn-label">${this._configValue('monitor_name', '监控')}</span>
+            <span class="main-btn-sub">${this._configValue('monitor_subtitle', '查看门口机')}</span>
           </span>
         </button>
       </div>
@@ -1949,13 +1991,15 @@ class DoorlockCard extends LitElement {
     };
 
     return html`
-      <div class="popup-overlay" @click=${(e) => { if (e.target === e.currentTarget) this._showIntercomPopup = false; }}>
-        <div class="popup call-popup">
+      <div class="popup-overlay" style=${this._themeStyleVars()} @click=${(e) => { if (e.target === e.currentTarget) this._showIntercomPopup = false; }}>
+        <div class="popup intercom-popup">
           <div class="popup-header intercom">
             <div class="popup-header-info">
-              <div class="popup-calling-icon intercom">对讲</div>
+              <div class="popup-calling-icon intercom">
+                <ha-icon icon=${this._configValue('intercom_icon', 'mdi:phone-in-talk-outline')}></ha-icon>
+              </div>
               <div>
-                <div class="popup-device-name">对讲</div>
+                <div class="popup-device-name">${this._configValue('intercom_name', '对讲')}</div>
                 <div class="popup-device-location">${this._buildingName || '虚拟门禁'}</div>
               </div>
             </div>
@@ -2020,7 +2064,7 @@ class DoorlockCard extends LitElement {
     const doors = this._getDoors();
 
     return html`
-      <div class="popup-overlay" @click=${(e) => { if (e.target === e.currentTarget) this._showMonitorSelector = false; }}>
+      <div class="popup-overlay" style=${this._themeStyleVars()} @click=${(e) => { if (e.target === e.currentTarget) this._showMonitorSelector = false; }}>
         <div class="popup" style="max-width:520px;">
           <div class="monitor-header">
             <div class="monitor-header-info">
@@ -2101,8 +2145,8 @@ class DoorlockCard extends LitElement {
 
     // 小窗模式（右下角画中画）
     if (this._callMinimized) {
-      return html`
-        <div class="call-pip">
+    return html`
+        <div class="call-pip" style=${this._themeStyleVars()}>
           <div class="call-pip-header">
             <span class="call-pip-badge ${iconClass}">${labelText}</span>
             <span class="call-pip-name">${this._displayName}</span>
@@ -2132,7 +2176,7 @@ class DoorlockCard extends LitElement {
 
     // 全屏弹窗模式
     return html`
-      <div class="popup-overlay" @click=${(e) => { if (e.target === e.currentTarget) this._dismissCallPopup(); }}>
+      <div class="popup-overlay" style=${this._themeStyleVars()} @click=${(e) => { if (e.target === e.currentTarget) this._dismissCallPopup(); }}>
         <div class="popup call-popup">
           <div class="popup-header ${headerClass}">
             <div class="popup-header-info">
@@ -2167,7 +2211,7 @@ class DoorlockCard extends LitElement {
     const displayName = door.display_name || door.name || '监控中';
 
     return html`
-      <div class="monitor-popup" @click=${(e) => { if (e.target === e.currentTarget) this._stopMonitor(); }}>
+      <div class="monitor-popup" style=${this._themeStyleVars()} @click=${(e) => { if (e.target === e.currentTarget) this._stopMonitor(); }}>
         <div class="monitor-popup-content">
           <div class="monitor-header">
             <div class="monitor-header-info">
@@ -2239,6 +2283,15 @@ class DoorlockCardEditor extends LitElement {
       type: 'custom:doorlock-card',
       entity: 'binary_sensor.vds_call_status',
       camera_entity: 'camera.vds_video',
+      intercom_icon: 'mdi:phone-in-talk-outline',
+      intercom_name: '对讲',
+      intercom_subtitle: '拨号与通话',
+      monitor_icon: 'mdi:cctv',
+      monitor_name: '监控',
+      monitor_subtitle: '查看门口机',
+      card_opacity: 0.88,
+      popup_opacity: 0.96,
+      control_opacity: 0.07,
       ...(config || {}),
     };
   }
@@ -2271,8 +2324,101 @@ class DoorlockCardEditor extends LitElement {
           ></ha-entity-picker>
           <div class="hint">默认是 camera.vds_video，用于呼叫弹窗、PiP 小窗和主动监控画面。</div>
         </div>
+
+        <div class="field">
+          <label>对讲图标</label>
+          <ha-textfield
+            .value=${this._config.intercom_icon || 'mdi:phone-in-talk-outline'}
+            @input=${(ev) => this._valueChanged('intercom_icon', ev.target.value)}
+          ></ha-textfield>
+          <div class="hint">填写 Material Design Icons 名称，例如 mdi:phone-in-talk-outline。</div>
+        </div>
+
+        <div class="field">
+          <label>对讲名称</label>
+          <ha-textfield
+            .value=${this._config.intercom_name || ''}
+            @input=${(ev) => this._valueChanged('intercom_name', ev.target.value)}
+          ></ha-textfield>
+        </div>
+
+        <div class="field">
+          <label>对讲副标题</label>
+          <ha-textfield
+            .value=${this._config.intercom_subtitle || ''}
+            @input=${(ev) => this._valueChanged('intercom_subtitle', ev.target.value)}
+          ></ha-textfield>
+        </div>
+
+        <div class="field">
+          <label>监控图标</label>
+          <ha-textfield
+            .value=${this._config.monitor_icon || 'mdi:cctv'}
+            @input=${(ev) => this._valueChanged('monitor_icon', ev.target.value)}
+          ></ha-textfield>
+          <div class="hint">填写 Material Design Icons 名称，例如 mdi:cctv。</div>
+        </div>
+
+        <div class="field">
+          <label>监控名称</label>
+          <ha-textfield
+            .value=${this._config.monitor_name || ''}
+            @input=${(ev) => this._valueChanged('monitor_name', ev.target.value)}
+          ></ha-textfield>
+        </div>
+
+        <div class="field">
+          <label>监控副标题</label>
+          <ha-textfield
+            .value=${this._config.monitor_subtitle || ''}
+            @input=${(ev) => this._valueChanged('monitor_subtitle', ev.target.value)}
+          ></ha-textfield>
+        </div>
+
+        <div class="field">
+          <label>主卡片透明度</label>
+          <ha-textfield
+            type="number"
+            min="0.35"
+            max="1"
+            step="0.01"
+            .value=${String(this._config.card_opacity ?? 0.88)}
+            @input=${(ev) => this._numberChanged('card_opacity', ev.target.value)}
+          ></ha-textfield>
+          <div class="hint">范围 0.35 - 1，数值越小越透明。</div>
+        </div>
+
+        <div class="field">
+          <label>弹窗透明度</label>
+          <ha-textfield
+            type="number"
+            min="0.35"
+            max="1"
+            step="0.01"
+            .value=${String(this._config.popup_opacity ?? 0.96)}
+            @input=${(ev) => this._numberChanged('popup_opacity', ev.target.value)}
+          ></ha-textfield>
+        </div>
+
+        <div class="field">
+          <label>按钮底色透明度</label>
+          <ha-textfield
+            type="number"
+            min="0.02"
+            max="0.28"
+            step="0.01"
+            .value=${String(this._config.control_opacity ?? 0.07)}
+            @input=${(ev) => this._numberChanged('control_opacity', ev.target.value)}
+          ></ha-textfield>
+        </div>
       </div>
     `;
+  }
+
+  _numberChanged(key, rawValue) {
+    const value = Number(rawValue);
+    if (!Number.isFinite(value)) return;
+    this._valueChanged(key, value);
   }
 
   _valueChanged(key, value) {

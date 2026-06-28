@@ -1,6 +1,6 @@
 # 虚拟门禁系统
 
-![version](https://img.shields.io/badge/version-v0.5.1-blue)
+![version](https://img.shields.io/badge/version-v0.5.2-blue)
 ![hacs](https://img.shields.io/badge/hacs-default-orange)
 ![ha-version](https://img.shields.io/badge/HA-2026.5.0%2B-41BDF5)
 
@@ -103,7 +103,7 @@ brand/
 
 | 参数 | 值 |
 |------|----|
-| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.5.1` |
+| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.5.2` |
 | 资源类型 | `JavaScript Module` |
 
 添加资源并刷新浏览器后，可以在仪表盘编辑界面直接搜索「虚拟门禁系统」添加。卡片支持 Home Assistant 可视化编辑器，可在 UI 中选择门禁呼叫状态实体和摄像头实体；也可以继续使用 YAML：
@@ -118,6 +118,15 @@ type: custom:doorlock-card
 type: custom:doorlock-card
 entity: binary_sensor.vds_call_status
 camera_entity: camera.vds_video
+intercom_icon: mdi:phone-in-talk-outline
+intercom_name: 对讲
+intercom_subtitle: 拨号与通话
+monitor_icon: mdi:cctv
+monitor_name: 监控
+monitor_subtitle: 查看门口机
+card_opacity: 0.88
+popup_opacity: 0.96
+control_opacity: 0.07
 ```
 
 > 集成会在 Home Assistant 默认的 storage 仪表盘模式下自动创建或更新这条资源；上面的 URL 主要用于排查或 YAML 模式手动配置。如果之前安装过独立的 Dashboard 卡片仓库，建议删除旧资源 `/local/HA-UpperCoast-DoorLock-Card.js`，避免旧资源先注册同名 `custom:doorlock-card`。
