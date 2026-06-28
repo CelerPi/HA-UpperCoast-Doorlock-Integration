@@ -3,8 +3,8 @@ import { LitElement, html, css } from 'https://esm.sh/lit@3.1.4';
 window.customCards = window.customCards || [];
 window.customCards.push({
   type: 'doorlock-card',
-  name: '云海湾门禁',
-  description: '云海湾虚拟门禁系统 Dashboard 卡片',
+  name: '虚拟门禁系统',
+  description: '可视对讲门禁系统 Dashboard 卡片',
   preview: true,
 });
 
@@ -1244,7 +1244,7 @@ class DoorlockCard extends LitElement {
       this._stopAudio();
     }
 
-    this._buildingName = a.building_name || '云海湾门禁';
+    this._buildingName = a.building_name || '虚拟门禁';
     this._devices = a.devices || [];
     this._deviceCount = Number(a.device_count ?? this._devices.length ?? 0);
     this._connectionStatus = a.connection_status || 'unknown';
@@ -1819,7 +1819,7 @@ class DoorlockCard extends LitElement {
   /* =============== Render =============== */
 
   render() {
-    const buildingName = this._buildingName || '云海湾门禁';
+    const buildingName = this._buildingName || '虚拟门禁';
 
     if (this._entityMissing) {
       return html`
@@ -1871,7 +1871,7 @@ class DoorlockCard extends LitElement {
             <span>门禁</span>
           </div>
           <div>
-            <div class="card-title-text">云海湾门禁</div>
+            <div class="card-title-text">虚拟门禁</div>
             <div class="card-title-sub">${buildingName}</div>
           </div>
         </div>
@@ -1956,7 +1956,7 @@ class DoorlockCard extends LitElement {
               <div class="popup-calling-icon intercom">对讲</div>
               <div>
                 <div class="popup-device-name">对讲</div>
-                <div class="popup-device-location">${this._buildingName || '云海湾门禁'}</div>
+                <div class="popup-device-location">${this._buildingName || '虚拟门禁'}</div>
               </div>
             </div>
             <button class="popup-close" @click=${() => this._showIntercomPopup = false}>×</button>
@@ -2027,7 +2027,7 @@ class DoorlockCard extends LitElement {
               <div class="monitor-icon">监控</div>
               <div>
                 <div class="monitor-title">选择监控号机</div>
-                <div class="monitor-subtitle">${this._buildingName || '云海湾门禁'}</div>
+                <div class="monitor-subtitle">${this._buildingName || '虚拟门禁'}</div>
               </div>
             </div>
             <button class="popup-close" @click=${() => this._showMonitorSelector = false}>×</button>

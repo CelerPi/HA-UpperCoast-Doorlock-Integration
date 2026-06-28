@@ -1,5 +1,5 @@
 blueprint:
-  name: 云海湾门禁来电通知
+  name: 虚拟门禁来电通知
   description: 门口机呼叫时向 Home Assistant 手机 App 推送通知。可选 mobile_app 高级服务可显示接听/查看、解锁和挂断按钮。
   domain: automation
   input:

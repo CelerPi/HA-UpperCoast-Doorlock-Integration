@@ -1,10 +1,12 @@
-# 云海湾门禁-集成
+# 虚拟门禁系统
 
-![version](https://img.shields.io/badge/version-v0.5.0-blue)
+![version](https://img.shields.io/badge/version-v0.5.1-blue)
 ![hacs](https://img.shields.io/badge/hacs-default-orange)
 ![ha-version](https://img.shields.io/badge/HA-2026.5.0%2B-41BDF5)
 
-云海湾虚拟门禁系统的 Home Assistant 自定义集成（Custom Integration），为 Addon 提供实体封装，并内置 Dashboard 卡片资源。
+虚拟门禁系统的 Home Assistant 自定义集成（Custom Integration），为门禁后端 App 提供实体封装，并内置 Dashboard 卡片资源。
+
+> 兼容性说明：当前实现基于深业云海湾现场使用的麦驰可视对讲门禁系统抓包与测试，仅确认支持该环境。其他小区、楼栋或同品牌不同固件可能需要补充协议数据和适配，欢迎提交抓包、issue 或 PR 一起完善。
 
 ## 功能
 
@@ -30,7 +32,7 @@
 2. 点击右下角 **⋮ → 自定义仓库**
 3. 填入仓库地址：`https://github.com/CelerPi/HA-UpperCoast-Doorlock-Integration`
 4. 类别选择：**集成**
-5. 在 HACS 集成列表中找到 **云海湾门禁-集成**，点击 **下载**
+5. 在 HACS 集成列表中找到 **虚拟门禁系统**，点击 **下载**
 6. 重启 Home Assistant
 
 ### 方式二：手动安装
@@ -101,10 +103,10 @@ brand/
 
 | 参数 | 值 |
 |------|----|
-| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.5.0` |
+| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.5.1` |
 | 资源类型 | `JavaScript Module` |
 
-添加资源并刷新浏览器后，可以在仪表盘编辑界面直接搜索「云海湾门禁」添加。卡片支持 Home Assistant 可视化编辑器，可在 UI 中选择门禁呼叫状态实体和摄像头实体；也可以继续使用 YAML：
+添加资源并刷新浏览器后，可以在仪表盘编辑界面直接搜索「虚拟门禁系统」添加。卡片支持 Home Assistant 可视化编辑器，可在 UI 中选择门禁呼叫状态实体和摄像头实体；也可以继续使用 YAML：
 
 ```yaml
 type: custom:doorlock-card
