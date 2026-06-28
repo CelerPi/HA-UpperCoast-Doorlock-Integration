@@ -1,6 +1,6 @@
 # 云海湾门禁-集成
 
-![version](https://img.shields.io/badge/version-v0.4.9-blue)
+![version](https://img.shields.io/badge/version-v0.5.0-blue)
 ![hacs](https://img.shields.io/badge/hacs-default-orange)
 ![ha-version](https://img.shields.io/badge/HA-2026.5.0%2B-41BDF5)
 
@@ -101,10 +101,10 @@ brand/
 
 | 参数 | 值 |
 |------|----|
-| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.4.8` |
+| URL | `/uppercoast_doorlock/doorlock-card.js?v=0.5.0` |
 | 资源类型 | `JavaScript Module` |
 
-添加资源并刷新浏览器后，可以在仪表盘编辑界面直接搜索「云海湾门禁」添加；也可以使用 YAML：
+添加资源并刷新浏览器后，可以在仪表盘编辑界面直接搜索「云海湾门禁」添加。卡片支持 Home Assistant 可视化编辑器，可在 UI 中选择门禁呼叫状态实体和摄像头实体；也可以继续使用 YAML：
 
 ```yaml
 type: custom:doorlock-card

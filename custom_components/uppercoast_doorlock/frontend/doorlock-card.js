@@ -16,6 +16,26 @@ try {
 }
 
 class DoorlockCard extends LitElement {
+  static getConfigElement() {
+    return document.createElement('doorlock-card-editor');
+  }
+
+  static getStubConfig(hass) {
+    const states = hass?.states || {};
+    const entity = Object.keys(states).find((entityId) => entityId === 'binary_sensor.vds_call_status')
+      || Object.keys(states).find((entityId) => entityId.startsWith('binary_sensor.') && entityId.includes('vds'))
+      || 'binary_sensor.vds_call_status';
+    const cameraEntity = Object.keys(states).find((entityId) => entityId === 'camera.vds_video')
+      || Object.keys(states).find((entityId) => entityId.startsWith('camera.') && entityId.includes('vds'))
+      || 'camera.vds_video';
+
+    return {
+      type: 'custom:doorlock-card',
+      entity,
+      camera_entity: cameraEntity,
+    };
+  }
+
   static get properties() {
     return {
       _hass: { type: Object, state: true },
@@ -48,37 +68,45 @@ class DoorlockCard extends LitElement {
     return css`
       :host {
         display: block;
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-        --vds-bg: #000000;
-        --vds-surface: rgba(14, 18, 32, 0.86);
-        --vds-surface-strong: rgba(19, 25, 43, 0.94);
-        --vds-glass: rgba(255, 255, 255, 0.07);
-        --vds-glass-hover: rgba(255, 255, 255, 0.11);
-        --vds-border: rgba(255, 255, 255, 0.11);
-        --vds-border-hover: rgba(255, 255, 255, 0.2);
-        --vds-text-primary: rgba(255, 255, 255, 0.94);
-        --vds-text-secondary: rgba(226, 232, 240, 0.66);
-        --vds-text-tertiary: rgba(203, 213, 225, 0.42);
-        --vds-blue: #38BDF8;
-        --vds-green: #34D399;
-        --vds-red: #FB7185;
-        --vds-orange: #FBBF24;
-        --vds-yellow: #FDE68A;
+        font-family: var(--primary-font-family, -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif);
+        --vds-ha-card-bg: var(--ha-card-background, var(--card-background-color, #ffffff));
+        --vds-ha-primary-text: var(--primary-text-color, #212121);
+        --vds-ha-secondary-text: var(--secondary-text-color, #727272);
+        --vds-ha-divider: var(--divider-color, rgba(0, 0, 0, 0.12));
+        --vds-ha-primary: var(--primary-color, #03a9f4);
+        --vds-ha-accent: var(--accent-color, var(--primary-color, #03a9f4));
+
+        --vds-bg: var(--primary-background-color, #fafafa);
+        --vds-surface: var(--vds-card-surface, color-mix(in srgb, var(--vds-ha-card-bg) 88%, transparent));
+        --vds-surface-strong: var(--vds-card-surface-strong, color-mix(in srgb, var(--vds-ha-card-bg) 96%, transparent));
+        --vds-glass: var(--vds-control-surface, color-mix(in srgb, var(--vds-ha-primary-text) 7%, transparent));
+        --vds-glass-hover: var(--vds-control-surface-hover, color-mix(in srgb, var(--vds-ha-primary-text) 12%, transparent));
+        --vds-border: var(--vds-card-border, color-mix(in srgb, var(--vds-ha-divider) 70%, transparent));
+        --vds-border-hover: var(--vds-card-border-hover, color-mix(in srgb, var(--vds-ha-primary) 42%, var(--vds-ha-divider)));
+        --vds-text-primary: var(--vds-primary-text-color, var(--vds-ha-primary-text));
+        --vds-text-secondary: var(--vds-secondary-text-color, var(--vds-ha-secondary-text));
+        --vds-text-tertiary: var(--vds-tertiary-text-color, color-mix(in srgb, var(--vds-ha-secondary-text) 68%, transparent));
+        --vds-blue: var(--vds-info-color, var(--vds-ha-primary));
+        --vds-green: var(--vds-success-color, var(--success-color, #22c55e));
+        --vds-red: var(--vds-error-color, var(--error-color, #ef4444));
+        --vds-orange: var(--vds-warning-color, var(--warning-color, #f59e0b));
+        --vds-yellow: var(--vds-accent-color, var(--vds-ha-accent));
+        --vds-on-accent: var(--text-primary-color, #ffffff);
       }
 
       /* Card */
       .card {
         position: relative;
         background:
-          radial-gradient(circle at 14% 0%, rgba(52, 211, 153, 0.18), transparent 32%),
-          linear-gradient(150deg, rgba(16, 23, 42, 0.96), rgba(11, 16, 31, 0.88));
+          radial-gradient(circle at 14% 0%, color-mix(in srgb, var(--vds-green) 16%, transparent), transparent 32%),
+          linear-gradient(150deg, var(--vds-surface-strong), var(--vds-surface));
         backdrop-filter: blur(28px) saturate(150%);
         -webkit-backdrop-filter: blur(28px) saturate(150%);
         border: 1px solid var(--vds-border);
-        border-radius: 18px;
+        border-radius: var(--ha-card-border-radius, 18px);
         overflow: hidden;
         color: var(--vds-text-primary);
-        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255,255,255,0.08);
+        box-shadow: var(--ha-card-box-shadow, 0 18px 48px rgba(0, 0, 0, 0.18)), inset 0 1px 0 color-mix(in srgb, var(--vds-ha-card-bg) 18%, transparent);
       }
 
       /* Header */
@@ -98,14 +126,14 @@ class DoorlockCard extends LitElement {
       .card-title-icon {
         width: 36px;
         height: 36px;
-        background: linear-gradient(135deg, #34D399, #22C55E);
+        background: linear-gradient(135deg, var(--vds-green), color-mix(in srgb, var(--vds-green) 74%, var(--vds-blue)));
         border-radius: 11px;
         position: relative;
         overflow: hidden;
         font-size: 13px;
         font-weight: 700;
-        color: rgba(6, 20, 14, 0.9);
-        box-shadow: 0 10px 24px rgba(34, 197, 94, 0.26);
+        color: var(--vds-on-accent);
+        box-shadow: 0 10px 24px color-mix(in srgb, var(--vds-green) 26%, transparent);
       }
       .card-title-icon span {
         position: relative;
@@ -144,25 +172,25 @@ class DoorlockCard extends LitElement {
         border-radius: 999px;
         font-size: 12px;
         font-weight: 650;
-        background: rgba(148, 163, 184, 0.12);
+        background: var(--vds-glass);
         border: 1px solid var(--vds-border);
         color: var(--vds-text-secondary);
         white-space: nowrap;
       }
       .status-badge.active {
-        background: rgba(251, 113, 133, 0.14);
-        border-color: rgba(251, 113, 133, 0.28);
+        background: color-mix(in srgb, var(--vds-red) 14%, transparent);
+        border-color: color-mix(in srgb, var(--vds-red) 28%, transparent);
         color: var(--vds-red);
       }
       .status-badge.online,
       .status-badge.answered {
-        background: rgba(52, 211, 153, 0.14);
-        border-color: rgba(52, 211, 153, 0.28);
+        background: color-mix(in srgb, var(--vds-green) 14%, transparent);
+        border-color: color-mix(in srgb, var(--vds-green) 28%, transparent);
         color: var(--vds-green);
       }
       .status-badge.offline {
-        background: rgba(251, 191, 36, 0.14);
-        border-color: rgba(251, 191, 36, 0.28);
+        background: color-mix(in srgb, var(--vds-orange) 14%, transparent);
+        border-color: color-mix(in srgb, var(--vds-orange) 28%, transparent);
         color: var(--vds-orange);
       }
       .status-dot {
@@ -202,7 +230,7 @@ class DoorlockCard extends LitElement {
         gap: 10px;
         min-width: 0;
         padding: 13px 12px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.095), rgba(255, 255, 255, 0.045));
+        background: linear-gradient(180deg, color-mix(in srgb, var(--vds-ha-primary-text) 9%, transparent), color-mix(in srgb, var(--vds-ha-primary-text) 4%, transparent));
         border: 1px solid var(--vds-border);
         border-radius: 14px;
         cursor: pointer;
@@ -214,17 +242,17 @@ class DoorlockCard extends LitElement {
       .main-btn:hover {
         background: var(--vds-glass-hover);
         border-color: var(--vds-border-hover);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+        box-shadow: inset 0 1px 0 color-mix(in srgb, var(--vds-ha-card-bg) 18%, transparent);
       }
       .main-btn:active {
         transform: translateY(1px) scale(0.99);
-        background: rgba(120, 120, 128, 0.10);
+        background: var(--vds-glass);
       }
       .main-btn-icon {
         width: 34px;
         height: 34px;
         border-radius: 10px;
-        background: rgba(56, 189, 248, 0.14);
+        background: color-mix(in srgb, var(--vds-blue) 14%, transparent);
         color: var(--vds-blue);
         display: flex;
         align-items: center;
@@ -235,15 +263,15 @@ class DoorlockCard extends LitElement {
         --mdc-icon-size: 19px;
       }
       .main-btn.monitor .main-btn-icon {
-        background: rgba(52, 211, 153, 0.14);
+        background: color-mix(in srgb, var(--vds-green) 14%, transparent);
         color: var(--vds-green);
       }
       .main-btn.unlock .main-btn-icon {
-        background: rgba(52, 211, 153, 0.14);
+        background: color-mix(in srgb, var(--vds-green) 14%, transparent);
         color: var(--vds-green);
       }
       .main-btn.hangup .main-btn-icon {
-        background: rgba(251, 113, 133, 0.14);
+        background: color-mix(in srgb, var(--vds-red) 14%, transparent);
         color: var(--vds-red);
       }
       .main-btn-copy {
@@ -401,7 +429,7 @@ class DoorlockCard extends LitElement {
         background: var(--vds-green);
         border: none;
         border-radius: 14px;
-        color: #000;
+        color: var(--vds-on-accent);
         font-size: 15px;
         font-weight: 600;
         cursor: pointer;
@@ -410,11 +438,11 @@ class DoorlockCard extends LitElement {
         letter-spacing: 0.5px;
       }
       .dial-call-btn:hover {
-        background: #4CDF7A;
+        background: color-mix(in srgb, var(--vds-green) 88%, var(--vds-ha-card-bg));
       }
       .dial-call-btn:active {
         transform: scale(0.97);
-        background: #28B94F;
+        background: color-mix(in srgb, var(--vds-green) 82%, #000);
       }
 
       /* History toggle */
@@ -507,8 +535,8 @@ class DoorlockCard extends LitElement {
         transition: all 0.15s;
       }
       .call-item-redial:hover {
-        background: rgba(48, 209, 88, 0.15);
-        border-color: rgba(48, 209, 88, 0.3);
+        background: color-mix(in srgb, var(--vds-green) 15%, transparent);
+        border-color: color-mix(in srgb, var(--vds-green) 30%, transparent);
       }
 
       /* Door grid */
@@ -543,11 +571,11 @@ class DoorlockCard extends LitElement {
       }
       .door-btn:active {
         transform: scale(0.96);
-        background: rgba(120, 120, 128, 0.10);
+        background: var(--vds-glass);
       }
       .door-btn.current-call {
-        background: rgba(255, 69, 58, 0.12);
-        border-color: rgba(255, 69, 58, 0.3);
+        background: color-mix(in srgb, var(--vds-red) 12%, transparent);
+        border-color: color-mix(in srgb, var(--vds-red) 30%, transparent);
       }
       .door-btn-num {
         font-size: 20px;
@@ -580,7 +608,7 @@ class DoorlockCard extends LitElement {
         margin-bottom: 4px;
       }
       .floor-1 { background: var(--vds-blue); }
-      .floor-2 { background: #BF5AF2; }
+      .floor-2 { background: var(--vds-ha-accent); }
       .floor-b1 { background: var(--vds-orange); }
       .floor-b2 { background: var(--vds-red); }
 
@@ -602,7 +630,7 @@ class DoorlockCard extends LitElement {
       .popup-overlay {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.6);
+        background: color-mix(in srgb, var(--primary-background-color, #000) 68%, transparent);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         z-index: 9000;
@@ -620,7 +648,7 @@ class DoorlockCard extends LitElement {
         overflow: hidden;
         backdrop-filter: blur(34px) saturate(150%);
         -webkit-backdrop-filter: blur(34px) saturate(150%);
-        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255,255,255,0.08);
+        box-shadow: 0 24px 80px color-mix(in srgb, #000 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--vds-ha-card-bg) 18%, transparent);
         animation: popupIn 0.35s cubic-bezier(0.32, 0.72, 0, 1);
       }
       .popup.call-popup {
@@ -635,16 +663,16 @@ class DoorlockCard extends LitElement {
         justify-content: space-between;
         align-items: center;
         padding: 16px 20px;
-        background: rgba(255, 69, 58, 0.08);
-        border-bottom: 1px solid rgba(255, 69, 58, 0.15);
+        background: color-mix(in srgb, var(--vds-red) 8%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--vds-red) 15%, transparent);
       }
       .popup-header.answered {
-        background: rgba(48, 209, 88, 0.08);
-        border-bottom-color: rgba(48, 209, 88, 0.15);
+        background: color-mix(in srgb, var(--vds-green) 8%, transparent);
+        border-bottom-color: color-mix(in srgb, var(--vds-green) 15%, transparent);
       }
       .popup-header.intercom {
-        background: rgba(10, 132, 255, 0.08);
-        border-bottom-color: rgba(10, 132, 255, 0.15);
+        background: color-mix(in srgb, var(--vds-blue) 8%, transparent);
+        border-bottom-color: color-mix(in srgb, var(--vds-blue) 15%, transparent);
       }
       .popup-header-info {
         display: flex;
@@ -654,7 +682,7 @@ class DoorlockCard extends LitElement {
       .popup-calling-icon {
         width: 36px;
         height: 36px;
-        background: rgba(255, 69, 58, 0.15);
+        background: color-mix(in srgb, var(--vds-red) 15%, transparent);
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -665,8 +693,13 @@ class DoorlockCard extends LitElement {
         animation: pulse 1.6s ease-in-out infinite;
       }
       .popup-calling-icon.answered {
-        background: rgba(48, 209, 88, 0.15);
+        background: color-mix(in srgb, var(--vds-green) 15%, transparent);
         color: var(--vds-green);
+        animation: none;
+      }
+      .popup-calling-icon.intercom {
+        background: color-mix(in srgb, var(--vds-blue) 18%, transparent);
+        color: var(--vds-blue);
         animation: none;
       }
       .popup-calling-label {
@@ -716,7 +749,7 @@ class DoorlockCard extends LitElement {
       .video-frame {
         width: 100%;
         aspect-ratio: 16 / 9;
-        background: #000;
+        background: var(--vds-bg);
         position: relative;
         overflow: hidden;
       }
@@ -742,12 +775,12 @@ class DoorlockCard extends LitElement {
         gap: 10px;
         color: var(--vds-text-tertiary);
         font-size: 13px;
-        background: rgba(0, 0, 0, 0.4);
+        background: color-mix(in srgb, var(--vds-bg) 55%, transparent);
       }
       .video-spinner {
         width: 24px;
         height: 24px;
-        border: 2px solid rgba(255, 255, 255, 0.1);
+        border: 2px solid color-mix(in srgb, var(--vds-text-secondary) 18%, transparent);
         border-top-color: var(--vds-text-secondary);
         border-radius: 50%;
         animation: spin 0.8s linear infinite;
@@ -799,31 +832,31 @@ class DoorlockCard extends LitElement {
       }
       .action-btn.unlock {
         background: var(--vds-green);
-        color: #000;
+        color: var(--vds-on-accent);
       }
       .action-btn.unlock:hover {
-        background: #4CDF7A;
+        background: color-mix(in srgb, var(--vds-green) 88%, var(--vds-ha-card-bg));
       }
       .action-btn.answer {
         background: var(--vds-blue);
-        color: #fff;
+        color: var(--vds-on-accent);
       }
       .action-btn.answer:hover {
-        background: #3395FF;
+        background: color-mix(in srgb, var(--vds-blue) 88%, var(--vds-ha-card-bg));
       }
       .action-btn.hangup {
         background: var(--vds-red);
-        color: #fff;
+        color: var(--vds-on-accent);
       }
       .action-btn.hangup:hover {
-        background: #FF5E54;
+        background: color-mix(in srgb, var(--vds-red) 88%, var(--vds-ha-card-bg));
       }
       .action-btn.stop {
         background: var(--vds-red);
-        color: #fff;
+        color: var(--vds-on-accent);
       }
       .action-btn.stop:hover {
-        background: #FF5E54;
+        background: color-mix(in srgb, var(--vds-red) 88%, var(--vds-ha-card-bg));
       }
 
       /* Call PiP (small window) */
@@ -832,13 +865,13 @@ class DoorlockCard extends LitElement {
         bottom: 20px;
         right: 20px;
         width: 260px;
-        background: rgba(28, 28, 30, 0.92);
+        background: var(--vds-surface-strong);
         border: 1px solid var(--vds-border);
         border-radius: 18px;
         overflow: hidden;
         backdrop-filter: blur(40px) saturate(180%);
         -webkit-backdrop-filter: blur(40px) saturate(180%);
-        box-shadow: 0 12px 40px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
+        box-shadow: 0 12px 40px color-mix(in srgb, #000 42%, transparent), inset 0 1px 0 color-mix(in srgb, var(--vds-ha-card-bg) 16%, transparent);
         z-index: 9000;
         cursor: default;
         animation: pipIn 0.3s cubic-bezier(0.32, 0.72, 0, 1);
@@ -859,20 +892,20 @@ class DoorlockCard extends LitElement {
         align-items: center;
         gap: 8px;
         padding: 10px 12px;
-        background: rgba(255, 69, 58, 0.1);
-        border-bottom: 1px solid rgba(255, 69, 58, 0.15);
+        background: color-mix(in srgb, var(--vds-red) 10%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--vds-red) 15%, transparent);
       }
       .call-pip-badge {
         font-size: 10px;
         font-weight: 700;
         padding: 3px 8px;
         border-radius: 6px;
-        background: rgba(255, 69, 58, 0.2);
+        background: color-mix(in srgb, var(--vds-red) 20%, transparent);
         color: var(--vds-red);
         letter-spacing: 0.3px;
       }
       .call-pip-badge.answered {
-        background: rgba(48, 209, 88, 0.2);
+        background: color-mix(in srgb, var(--vds-green) 20%, transparent);
         color: var(--vds-green);
       }
       .call-pip-name {
@@ -906,7 +939,7 @@ class DoorlockCard extends LitElement {
       .call-pip-video {
         width: 100%;
         aspect-ratio: 16 / 9;
-        background: #000;
+        background: var(--vds-bg);
         position: relative;
         overflow: hidden;
         cursor: zoom-in;
@@ -943,7 +976,7 @@ class DoorlockCard extends LitElement {
       .monitor-popup {
         position: fixed;
         inset: 0;
-        background: rgba(0, 0, 0, 0.75);
+        background: color-mix(in srgb, var(--primary-background-color, #000) 78%, transparent);
         backdrop-filter: blur(12px);
         -webkit-backdrop-filter: blur(12px);
         z-index: 9000;
@@ -956,13 +989,13 @@ class DoorlockCard extends LitElement {
       .monitor-popup-content {
         width: 100%;
         max-width: 520px;
-        background: rgba(28, 28, 30, 0.85);
+        background: var(--vds-surface-strong);
         border: 1px solid var(--vds-border);
         border-radius: 24px;
         overflow: hidden;
         backdrop-filter: blur(50px) saturate(180%);
         -webkit-backdrop-filter: blur(50px) saturate(180%);
-        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255,255,255,0.08);
+        box-shadow: 0 24px 80px color-mix(in srgb, #000 48%, transparent), inset 0 1px 0 color-mix(in srgb, var(--vds-ha-card-bg) 18%, transparent);
         animation: popupIn 0.35s cubic-bezier(0.32, 0.72, 0, 1);
       }
       .monitor-header {
@@ -970,8 +1003,8 @@ class DoorlockCard extends LitElement {
         justify-content: space-between;
         align-items: center;
         padding: 14px 18px;
-        background: rgba(10, 132, 255, 0.08);
-        border-bottom: 1px solid rgba(10, 132, 255, 0.15);
+        background: color-mix(in srgb, var(--vds-blue) 8%, transparent);
+        border-bottom: 1px solid color-mix(in srgb, var(--vds-blue) 15%, transparent);
       }
       .monitor-header-info {
         display: flex;
@@ -981,7 +1014,7 @@ class DoorlockCard extends LitElement {
       .monitor-icon {
         width: 34px;
         height: 34px;
-        background: rgba(10, 132, 255, 0.12);
+        background: color-mix(in srgb, var(--vds-blue) 12%, transparent);
         border-radius: 10px;
         display: flex;
         align-items: center;
@@ -1920,7 +1953,7 @@ class DoorlockCard extends LitElement {
         <div class="popup call-popup">
           <div class="popup-header intercom">
             <div class="popup-header-info">
-              <div class="popup-calling-icon" style="animation:none;background:rgba(96,165,250,0.2);color:var(--vds-blue);">对讲</div>
+              <div class="popup-calling-icon intercom">对讲</div>
               <div>
                 <div class="popup-device-name">对讲</div>
                 <div class="popup-device-location">${this._buildingName || '云海湾门禁'}</div>
@@ -2166,6 +2199,102 @@ class DoorlockCard extends LitElement {
   }
 }
 
+class DoorlockCardEditor extends LitElement {
+  static get properties() {
+    return {
+      hass: { type: Object },
+      _config: { type: Object, state: true },
+    };
+  }
+
+  static get styles() {
+    return css`
+      .editor {
+        display: grid;
+        gap: 16px;
+      }
+      .field {
+        display: grid;
+        gap: 6px;
+      }
+      label {
+        color: var(--primary-text-color);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .hint {
+        color: var(--secondary-text-color);
+        font-size: 12px;
+        line-height: 1.45;
+      }
+      ha-entity-picker,
+      ha-textfield {
+        width: 100%;
+      }
+    `;
+  }
+
+  setConfig(config) {
+    this._config = {
+      type: 'custom:doorlock-card',
+      entity: 'binary_sensor.vds_call_status',
+      camera_entity: 'camera.vds_video',
+      ...(config || {}),
+    };
+  }
+
+  render() {
+    if (!this._config || !this.hass) return html``;
+
+    return html`
+      <div class="editor">
+        <div class="field">
+          <label>门禁呼叫状态实体</label>
+          <ha-entity-picker
+            .hass=${this.hass}
+            .value=${this._config.entity || ''}
+            .includeDomains=${['binary_sensor']}
+            allow-custom-entity
+            @value-changed=${(ev) => this._valueChanged('entity', ev.detail.value)}
+          ></ha-entity-picker>
+          <div class="hint">默认是 binary_sensor.vds_call_status，卡片会从它读取呼叫状态、楼栋、门口机列表和当前呼叫号机。</div>
+        </div>
+
+        <div class="field">
+          <label>门禁视频摄像头实体</label>
+          <ha-entity-picker
+            .hass=${this.hass}
+            .value=${this._config.camera_entity || ''}
+            .includeDomains=${['camera']}
+            allow-custom-entity
+            @value-changed=${(ev) => this._valueChanged('camera_entity', ev.detail.value)}
+          ></ha-entity-picker>
+          <div class="hint">默认是 camera.vds_video，用于呼叫弹窗、PiP 小窗和主动监控画面。</div>
+        </div>
+      </div>
+    `;
+  }
+
+  _valueChanged(key, value) {
+    const config = { ...(this._config || {}) };
+    if (value) {
+      config[key] = value;
+    } else {
+      delete config[key];
+    }
+    this._config = config;
+    this.dispatchEvent(new CustomEvent('config-changed', {
+      detail: { config },
+      bubbles: true,
+      composed: true,
+    }));
+  }
+}
+
 if (!customElements.get('doorlock-card')) {
   customElements.define('doorlock-card', DoorlockCard);
+}
+
+if (!customElements.get('doorlock-card-editor')) {
+  customElements.define('doorlock-card-editor', DoorlockCardEditor);
 }

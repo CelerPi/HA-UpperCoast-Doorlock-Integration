@@ -1,5 +1,16 @@
 # 更新日志
 
+## v0.5.0
+
+- **支持 Home Assistant 可视化卡片编辑器**
+  - 新增 `doorlock-card-editor`，可在仪表盘 UI 中选择门禁呼叫状态实体和摄像头实体
+  - 新增 `getStubConfig()`，添加卡片时自动填入默认实体
+  - 保留 YAML 写法兼容已有配置
+- **增强主题适配**
+  - 卡片主色、文字、边框、背景、按钮和弹窗默认跟随 Home Assistant 主题变量
+  - 保留 `--vds-*` CSS 变量，便于后续对门禁卡片单独微调
+  - 减少硬编码深色样式，切换浅色/深色主题时视觉能同步变化
+
 ## v0.4.9
 
 - 同步 Virtual Doorlock App 的新仓库名 `HA-Virtual-Doorlock-System-App`。
