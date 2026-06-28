@@ -2272,8 +2272,23 @@ class DoorlockCardEditor extends LitElement {
         line-height: 1.45;
       }
       ha-entity-picker,
-      ha-textfield {
+      input {
         width: 100%;
+      }
+      input {
+        box-sizing: border-box;
+        min-height: 40px;
+        padding: 8px 12px;
+        border-radius: 4px;
+        border: 1px solid var(--divider-color, rgba(0, 0, 0, 0.24));
+        background: var(--mdc-text-field-fill-color, var(--card-background-color, transparent));
+        color: var(--primary-text-color);
+        font: inherit;
+        outline: none;
+      }
+      input:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 1px var(--primary-color);
       }
     `;
   }
@@ -2327,89 +2342,89 @@ class DoorlockCardEditor extends LitElement {
 
         <div class="field">
           <label>对讲图标</label>
-          <ha-textfield
-            .value=${this._config.intercom_icon || 'mdi:phone-in-talk-outline'}
+          <input
+            value=${this._config.intercom_icon || 'mdi:phone-in-talk-outline'}
             @input=${(ev) => this._valueChanged('intercom_icon', ev.target.value)}
-          ></ha-textfield>
+          />
           <div class="hint">填写 Material Design Icons 名称，例如 mdi:phone-in-talk-outline。</div>
         </div>
 
         <div class="field">
           <label>对讲名称</label>
-          <ha-textfield
-            .value=${this._config.intercom_name || ''}
+          <input
+            value=${this._config.intercom_name || ''}
             @input=${(ev) => this._valueChanged('intercom_name', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
 
         <div class="field">
           <label>对讲副标题</label>
-          <ha-textfield
-            .value=${this._config.intercom_subtitle || ''}
+          <input
+            value=${this._config.intercom_subtitle || ''}
             @input=${(ev) => this._valueChanged('intercom_subtitle', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
 
         <div class="field">
           <label>监控图标</label>
-          <ha-textfield
-            .value=${this._config.monitor_icon || 'mdi:cctv'}
+          <input
+            value=${this._config.monitor_icon || 'mdi:cctv'}
             @input=${(ev) => this._valueChanged('monitor_icon', ev.target.value)}
-          ></ha-textfield>
+          />
           <div class="hint">填写 Material Design Icons 名称，例如 mdi:cctv。</div>
         </div>
 
         <div class="field">
           <label>监控名称</label>
-          <ha-textfield
-            .value=${this._config.monitor_name || ''}
+          <input
+            value=${this._config.monitor_name || ''}
             @input=${(ev) => this._valueChanged('monitor_name', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
 
         <div class="field">
           <label>监控副标题</label>
-          <ha-textfield
-            .value=${this._config.monitor_subtitle || ''}
+          <input
+            value=${this._config.monitor_subtitle || ''}
             @input=${(ev) => this._valueChanged('monitor_subtitle', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
 
         <div class="field">
           <label>主卡片透明度</label>
-          <ha-textfield
+          <input
             type="number"
             min="0.35"
             max="1"
             step="0.01"
-            .value=${String(this._config.card_opacity ?? 0.88)}
+            value=${String(this._config.card_opacity ?? 0.88)}
             @input=${(ev) => this._numberChanged('card_opacity', ev.target.value)}
-          ></ha-textfield>
+          />
           <div class="hint">范围 0.35 - 1，数值越小越透明。</div>
         </div>
 
         <div class="field">
           <label>弹窗透明度</label>
-          <ha-textfield
+          <input
             type="number"
             min="0.35"
             max="1"
             step="0.01"
-            .value=${String(this._config.popup_opacity ?? 0.96)}
+            value=${String(this._config.popup_opacity ?? 0.96)}
             @input=${(ev) => this._numberChanged('popup_opacity', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
 
         <div class="field">
           <label>按钮底色透明度</label>
-          <ha-textfield
+          <input
             type="number"
             min="0.02"
             max="0.28"
             step="0.01"
-            .value=${String(this._config.control_opacity ?? 0.07)}
+            value=${String(this._config.control_opacity ?? 0.07)}
             @input=${(ev) => this._numberChanged('control_opacity', ev.target.value)}
-          ></ha-textfield>
+          />
         </div>
       </div>
     `;

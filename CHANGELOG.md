@@ -1,5 +1,12 @@
 # 更新日志
 
+## v0.5.3
+
+- **修复可视化编辑器输入框不可见**
+  - 将编辑器内的文本和数字输入从 `ha-textfield` 改为原生 `input`
+  - 避免部分 Home Assistant 前端上下文中未加载 `ha-textfield` 时只显示标题、不显示输入框
+  - 输入框样式继续跟随 Home Assistant 主题变量
+
 ## v0.5.2
 
 - **扩展 Dashboard 卡片可视化编辑器**
