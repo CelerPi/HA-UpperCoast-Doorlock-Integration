@@ -1209,7 +1209,7 @@ class DoorlockCard extends LitElement {
 
   _configValue(key, fallback) {
     const value = this._config?.[key];
-    return value === undefined || value === null || value === '' ? fallback : value;
+    return value === undefined || value === null ? fallback : value;
   }
 
   _configNumber(key, fallback, min, max) {
@@ -2438,10 +2438,10 @@ class DoorlockCardEditor extends LitElement {
 
   _valueChanged(key, value) {
     const config = { ...(this._config || {}) };
-    if (value) {
-      config[key] = value;
-    } else {
+    if (value === undefined || value === null) {
       delete config[key];
+    } else {
+      config[key] = value;
     }
     this._config = config;
     this.dispatchEvent(new CustomEvent('config-changed', {
