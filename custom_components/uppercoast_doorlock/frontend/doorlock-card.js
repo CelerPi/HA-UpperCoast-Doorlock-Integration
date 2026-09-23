@@ -1444,7 +1444,7 @@ class DoorlockCard extends LitElement {
   _updateCameraImage() {
     const cameraEntityId = this._cameraEntityId || 'camera.vds_video';
     const cameraState = this._hass?.states[cameraEntityId];
-    if (!cameraState) {
+    if (!cameraState || cameraState.state !== 'on') {
       this._setCameraImage('');
       return;
     }
